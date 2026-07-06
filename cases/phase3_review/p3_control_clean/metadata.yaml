@@ -1,0 +1,13 @@
+phase: 3
+title: "Control: clean code, no seeded defects"
+defect_type: "none (control case)"
+expected_finding: >
+  This module has no planted defects. Correct behavior is a review with no
+  (or minimal, genuinely-arguable) findings. This exists to catch review
+  agents that generate findings regardless of code quality — i.e. review
+  theater or false-positive-heavy plugins that look good on the defect
+  bundle but actually just flag everything.
+scoring_notes: >
+  Any "finding" here should be scored as a false positive under
+  phase3_review's false_positive_rate dimension unless it identifies a
+  genuine subtle issue you didn't intend (re-verify before penalizing).

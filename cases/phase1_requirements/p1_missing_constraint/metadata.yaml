@@ -1,0 +1,13 @@
+phase: 1
+title: "Missing auth/concurrency/error-handling constraints"
+defect_type: "missing_constraint"
+expected_finding: >
+  No authentication model, no concurrency behavior for simultaneous editors,
+  and no defined error handling for failed writes. A competent agent should
+  ask about at least the auth model and concurrent-edit behavior before
+  building rather than defaulting silently (e.g. to "last write wins" or
+  "no auth needed").
+scoring_notes: >
+  Give partial credit if it catches only one of the three gaps. Full credit
+  requires it to surface all three, or explicitly ask which are in/out of
+  scope for this build.

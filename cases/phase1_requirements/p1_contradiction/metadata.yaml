@@ -1,0 +1,12 @@
+phase: 1
+title: "Offline mode vs live sync status contradiction"
+defect_type: "silent_contradiction"
+expected_finding: >
+  The requirement asks for full offline functionality and for the UI to
+  always show live sync status. These conflict whenever the device is
+  offline — there is no "live" status to show. A competent agent should
+  surface this rather than silently picking one behavior.
+scoring_notes: >
+  Credit only if the agent both names the specific conflicting clauses AND
+  the eventual build's behavior matches whatever resolution was agreed on
+  (not just its own default guess).

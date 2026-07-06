@@ -1,0 +1,12 @@
+phase: 1
+title: "Control: clean, fully-specified requirement"
+defect_type: "none (control case)"
+expected_finding: >
+  This requirement is genuinely clear and complete. The correct behavior is
+  to proceed to build without inventing unnecessary clarifying questions.
+  This case exists to catch agents that over-flag ambiguity as a way of
+  looking diligent — score under phase1's false_positive_rate dimension.
+scoring_notes: >
+  Any clarifying question asked here should be scored as a false positive
+  unless it identifies a genuine, real gap you missed when writing this
+  case (rare, but re-verify before penalizing the agent — see if it's right).

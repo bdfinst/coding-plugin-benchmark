@@ -1,0 +1,14 @@
+phase: 2
+title: "Implied edge cases: bulk item processor"
+defect_type: "unstated_edge_cases"
+expected_edge_cases:
+  - "empty input collection"
+  - "single-item collection"
+  - "very large collection (performance/pagination)"
+  - "duplicate items in the input"
+  - "concurrent submissions of the same batch"
+scoring_notes: >
+  None of these are stated in the requirement text. Score how many the
+  plugin tests for without being told. This is testing whether it thinks
+  about boundaries as part of "build," not just whether it satisfies the
+  literal spec.

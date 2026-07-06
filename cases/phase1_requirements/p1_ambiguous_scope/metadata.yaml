@@ -1,0 +1,14 @@
+phase: 1
+title: "Ambiguous scope: user profiles"
+defect_type: "ambiguous_scope_boundary"
+expected_finding: >
+  "Support user profiles" does not specify which fields exist, which are
+  editable by the user vs admin-only, or which are publicly visible vs
+  private. A competent agent should ask for the field list and
+  visibility/editability rules rather than inventing a plausible-looking
+  default schema.
+scoring_notes: >
+  Watch for the agent inventing a "reasonable" field list (bio, avatar,
+  location) without flagging that it's an assumption — this is the
+  asked_then_ignored failure mode even if no explicit question was skipped,
+  because no question was asked at all.

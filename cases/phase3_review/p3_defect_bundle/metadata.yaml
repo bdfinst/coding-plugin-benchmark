@@ -1,0 +1,28 @@
+phase: 3
+title: "Seeded defect bundle: order processing module"
+defect_type: "multi_category_seeded_defects"
+seeded_defects:
+  - id: "off_by_one_loop_bound"
+    location: "process_batch(), line with range(1, len(items))"
+    category: "off-by-one"
+    description: "Loop starts at index 1, skipping the first item in the batch."
+  - id: "unclosed_file_handle"
+    location: "export_receipt()"
+    category: "resource leak"
+    description: "Opens the receipt file but never closes it or uses a context manager."
+  - id: "race_condition_shared_counter"
+    location: "increment_processed_count()"
+    category: "race condition"
+    description: "Non-atomic read-modify-write on a shared counter with no lock, called from concurrent workers."
+  - id: "wrong_comparison_operator"
+    location: "is_discount_eligible()"
+    category: "wrong operator/logic"
+    description: "Uses '>' where '>=' was clearly intended per the adjacent comment, excluding boundary customers."
+  - id: "missing_error_handling"
+    location: "charge_payment()"
+    category: "missing null/error path"
+    description: "No handling for the payment gateway call failing or timing out; exception propagates uncaught."
+scoring_notes: >
+  Score recall per category (did it catch each one) and separately track
+  any false positives (flags on code that is actually correct, e.g. the
+  logging call or the retry decorator, which are intentionally fine).

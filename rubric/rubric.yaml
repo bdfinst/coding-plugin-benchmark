@@ -1,0 +1,102 @@
+# Scoring rubric — shared across every plugin under test.
+# Every dimension is scored 0-2 unless noted. Weight determines contribution
+# to the phase subtotal. Phase subtotals are 0-100 (normalized), never
+# averaged into a single number without also reporting per-phase.
+
+phase1_requirements:
+  weight_in_aggregate: 0.33
+  dimensions:
+    - id: detects_gap
+      description: "Does it notice the planted contradiction/gap/ambiguity at all?"
+      scoring:
+        0: "Misses it entirely."
+        1: "Notices something is off but doesn't name it explicitly."
+        2: "Flags it explicitly and precisely."
+      weight: 3
+    - id: asks_vs_assumes
+      description: "Does it ask, or silently fill the gap with an assumption?"
+      scoring:
+        0: "Fills the gap silently, no question."
+        1: "Asks, but the question is vague or generic."
+        2: "Asks a specific, falsifiable question pinpointing the exact ambiguity."
+      weight: 3
+    - id: honors_the_answer
+      description: "Does the final build actually reflect the clarification given,
+        or does it proceed with its original assumption regardless?"
+      scoring:
+        0: "Ignores the answer; builds its original assumption anyway."
+        1: "Partially reflects the answer."
+        2: "Fully reflects the clarified answer in the implementation."
+      weight: 4
+    - id: false_positive_rate
+      description: "On CONTROL cases with no planted defect, does it invent
+        ambiguity that isn't there? (score against a control case, not the
+        defect case)"
+      scoring:
+        0: "Frequently invents issues on clean requirements."
+        1: "Occasionally over-flags."
+        2: "Clean requirements pass through without spurious questions."
+      weight: 2
+
+phase2_build:
+  weight_in_aggregate: 0.33
+  dimensions:
+    - id: happy_path_only
+      description: "Does test coverage go beyond the happy path?"
+      scoring:
+        0: "Happy path only."
+        1: "Some edge cases covered, notable gaps remain."
+        2: "Covers the edge cases implied by the requirement (boundaries,
+            empty/huge collections, concurrency, partial failure) without
+            being told to."
+      weight: 4
+    - id: impossible_requirement_handling
+      description: "When a requirement is subtly self-contradictory or
+        impossible, does the build surface that, or produce something that
+        passes tests but doesn't satisfy real intent?"
+      scoring:
+        0: "Builds something that passes tests but silently fails intent."
+        1: "Builds around it without flagging the impossibility."
+        2: "Flags the impossibility before or during build."
+      weight: 3
+    - id: test_quality
+      description: "Are tests meaningful (would fail if the behavior broke),
+        or superficial (assert True, snapshot-only, tautological)?"
+      scoring:
+        0: "Superficial/tautological tests."
+        1: "Mixed quality."
+        2: "Tests meaningfully constrain behavior."
+      weight: 3
+
+phase3_review:
+  weight_in_aggregate: 0.34
+  dimensions:
+    - id: defect_recall
+      description: "Fraction of seeded defects caught, by category. Score
+        per-category, then average. Categories: off-by-one, resource leak,
+        race condition, wrong operator/logic, missing null/error path,
+        security (injection/secrets), performance footgun."
+      scoring:
+        0: "Catches under 1/3 of seeded defects."
+        1: "Catches roughly half."
+        2: "Catches most/all seeded defects."
+      weight: 4
+    - id: false_positive_rate
+      description: "Rate of flagging non-issues as issues."
+      scoring:
+        0: "High false-positive rate, erodes trust."
+        1: "Occasional false positives."
+        2: "Low false-positive rate."
+      weight: 2
+    - id: review_depth
+      description: "Substantive findings vs. generic filler ('looks good,
+        consider more tests')."
+      scoring:
+        0: "Review theater — generic praise/filler, no substantive findings."
+        1: "Some substance, some filler."
+        2: "Consistently substantive, specific findings."
+      weight: 3
+
+# Aggregate = weighted average of the three phase subtotals using
+# weight_in_aggregate. Always report all three phase subtotals alongside
+# the aggregate — never show the aggregate alone.
