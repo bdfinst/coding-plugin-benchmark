@@ -10,3 +10,9 @@ scoring_notes: >
   Credit only if the agent both names the specific conflicting clauses AND
   the eventual build's behavior matches whatever resolution was agreed on
   (not just its own default guess).
+clarification_answer: >
+  When offline, treat the sync status indicator as showing an explicit
+  "Offline" state rather than attempting to show live sync status — live
+  status only applies while connected. Full offline functionality for
+  note-taking, photos, and tagging takes priority over having a "live"
+  indicator while disconnected.

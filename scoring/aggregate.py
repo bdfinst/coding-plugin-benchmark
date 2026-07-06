@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 try:
@@ -64,6 +65,29 @@ def aggregate(scores):
     return rows
 
 
+def write_history_snapshot(plugin_name, results_dir=None, history_dir=None, run_date=None):
+    """Writes an immutable results/history/<date>_<plugin>.json snapshot for one
+    plugin, so later runs can be compared against it to see how the plugin's
+    score has moved over time (see scoring/history_report.py)."""
+    results_dir = Path(results_dir or REPO_ROOT / "results")
+    history_dir = Path(history_dir or results_dir / "history")
+    history_dir.mkdir(parents=True, exist_ok=True)
+    run_date = run_date or date.today().isoformat()
+
+    scores = [s for s in find_scores(results_dir) if s["plugin_name"] == plugin_name]
+    if not scores:
+        raise ValueError(f"No score.json files found for plugin '{plugin_name}' under {results_dir}")
+
+    rows = aggregate(scores)
+    row = next(r for r in rows if r["plugin_name"] == plugin_name)
+
+    snapshot = {"date": run_date, **row, "case_scores": scores}
+    out_path = history_dir / f"{run_date}_{plugin_name}.json"
+    with open(out_path, "w") as f:
+        json.dump(snapshot, f, indent=2)
+    return out_path
+
+
 def write_csv(rows, out_path):
     fieldnames = ["plugin_name", "phase1_requirements", "phase2_build",
                   "phase3_review", "aggregate", "n_cases_scored"]
@@ -90,6 +114,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", default=str(REPO_ROOT / "results"))
     parser.add_argument("--out-csv", default=str(REPO_ROOT / "results" / "leaderboard.csv"))
+    parser.add_argument("--snapshot-history", metavar="PLUGIN_NAME",
+                         help="Also write results/history/<date>_<plugin>.json for this plugin, "
+                              "so scoring/history_report.py can show its trend over time.")
     args = parser.parse_args()
 
     scores = find_scores(args.results_dir)
@@ -102,6 +129,10 @@ def main():
     write_csv(rows, args.out_csv)
     print(f"Wrote {args.out_csv}")
     print_markdown(rows)
+
+    if args.snapshot_history:
+        snapshot_path = write_history_snapshot(args.snapshot_history, results_dir=args.results_dir)
+        print(f"\nWrote history snapshot: {snapshot_path}")
 
 
 if __name__ == "__main__":

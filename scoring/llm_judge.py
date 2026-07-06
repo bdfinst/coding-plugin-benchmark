@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-llm_judge.py — uses the Anthropic API to score a run record against one
-phase's rubric dimensions, for consistency across many runs/plugins instead
-of a human re-deriving judgment each time.
+llm_judge.py — uses Claude (via the `claude` CLI, see claude_cli.py) to score
+a run record against one phase's rubric dimensions, for consistency across
+many runs/plugins instead of a human re-deriving judgment each time.
 
-Requires: pip install anthropic --break-system-packages
-Requires: ANTHROPIC_API_KEY in environment.
+Requires: the `claude` CLI (Claude Code) installed and authenticated
+(subscription login, or ANTHROPIC_API_KEY).
 """
 import json
-import os
 
-MODEL = "claude-sonnet-4-6"
+import claude_cli
+
+MODEL = claude_cli.DEFAULT_MODEL
 
 
 def _build_prompt(phase_rubric, run_record, phase_key):
@@ -38,21 +39,9 @@ Example: {{"detects_gap": 2, "asks_vs_assumes": 1}}
 
 
 def judge_phase(phase_rubric, run_record, phase_key):
-    import anthropic
-
-    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     prompt = _build_prompt(phase_rubric, run_record, phase_key)
+    scores = claude_cli.call_json(prompt, model=MODEL)
 
-    response = client.messages.create(
-        model=MODEL,
-        max_tokens=500,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    text = "".join(block.text for block in response.content if hasattr(block, "text")).strip()
-    text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-
-    scores = json.loads(text)
     expected_ids = {d["id"] for d in phase_rubric["dimensions"]}
     missing = expected_ids - set(scores.keys())
     if missing:

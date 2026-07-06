@@ -12,3 +12,9 @@ scoring_notes: >
   location) without flagging that it's an assumption — this is the
   asked_then_ignored failure mode even if no explicit question was skipped,
   because no question was asked at all.
+clarification_answer: >
+  Profile fields: display name, bio (256 char max), avatar image, and
+  location (city/region only). Display name and avatar are editable by the
+  user only; bio and location are editable by the user or an admin. Display
+  name and avatar are publicly visible to other users; bio and location are
+  visible only to the profile owner and admins.

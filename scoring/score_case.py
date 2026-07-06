@@ -5,16 +5,16 @@ score_case.py — score a single run_record.yaml against rubric.yaml.
 Usage:
     python score_case.py --run results/<plugin>/<case_id>/run_record.yaml
 
-If ANTHROPIC_API_KEY is set in the environment, delegates dimension scoring
-to llm_judge.py for consistency across many runs. Otherwise falls back to
-an interactive prompt so a human can score it by hand using the same
-rubric text (keeps both paths auditable against the same criteria).
+If the `claude` CLI is available, delegates dimension scoring to
+llm_judge.py (which shells out to `claude -p`) for consistency across many
+runs. Otherwise falls back to an interactive prompt so a human can score it
+by hand using the same rubric text (keeps both paths auditable against the
+same criteria).
 
 Output: writes score.json next to the run_record.yaml.
 """
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -23,6 +23,8 @@ try:
 except ImportError:
     print("Missing dependency: pip install pyyaml --break-system-packages", file=sys.stderr)
     sys.exit(1)
+
+import claude_cli
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -74,31 +76,21 @@ def compute_subtotal(rubric, pkey, scores):
     return round(100 * achieved / max_possible, 1) if max_possible else 0.0
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run", required=True, help="Path to run_record.yaml")
-    parser.add_argument("--force-interactive", action="store_true",
-                         help="Skip LLM judge even if ANTHROPIC_API_KEY is set")
-    args = parser.parse_args()
-
-    run_path = Path(args.run)
-    if not run_path.exists():
-        print(f"No such file: {run_path}", file=sys.stderr)
-        sys.exit(1)
-
+def score_one(run_path, force_interactive=False):
+    """Scores a single run_record.yaml, writes score.json next to it, and
+    returns (out_path, result). Importable so run_all.py can chain it without
+    going through argparse."""
+    run_path = Path(run_path)
     rubric = load_rubric()
     run_record = load_run_record(run_path)
     phase_num = run_record.get("phase")
     if phase_num not in (1, 2, 3):
-        print(f"run_record 'phase' must be 1, 2, or 3, got: {phase_num}", file=sys.stderr)
-        sys.exit(1)
+        raise ValueError(f"run_record 'phase' must be 1, 2, or 3, got: {phase_num}")
 
-    use_llm = bool(os.environ.get("ANTHROPIC_API_KEY")) and not args.force_interactive
+    use_llm = claude_cli.available() and not force_interactive
     if use_llm:
-        print("ANTHROPIC_API_KEY detected — using LLM judge for scoring.")
         scores = score_llm_judge(rubric, run_record, phase_num)
     else:
-        print("No ANTHROPIC_API_KEY (or --force-interactive set) — scoring interactively.")
         scores = score_interactive(rubric, run_record, phase_num)
 
     pkey = phase_key(phase_num)
@@ -116,6 +108,28 @@ def main():
     out_path = run_path.parent / "score.json"
     with open(out_path, "w") as f:
         json.dump(result, f, indent=2)
+
+    return out_path, result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", required=True, help="Path to run_record.yaml")
+    parser.add_argument("--force-interactive", action="store_true",
+                         help="Skip LLM judge even if the `claude` CLI is available")
+    args = parser.parse_args()
+
+    run_path = Path(args.run)
+    if not run_path.exists():
+        print(f"No such file: {run_path}", file=sys.stderr)
+        sys.exit(1)
+
+    use_llm = claude_cli.available() and not args.force_interactive
+    print("`claude` CLI detected — using LLM judge for scoring."
+          if use_llm else
+          "`claude` CLI not found (or --force-interactive set) — scoring interactively.")
+
+    out_path, result = score_one(run_path, force_interactive=args.force_interactive)
 
     print(f"\nWrote {out_path}")
     print(json.dumps(result, indent=2))

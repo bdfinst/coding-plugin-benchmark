@@ -1,0 +1,38 @@
+# Copy this file to plugins/<your-plugin-name>.yaml (filename must match
+# plugin_name below). One adapter = one plugin under test, invoked headlessly
+# via `claude -p` once per case by scoring/run_case.py and scoring/run_all.py.
+#
+# Isolation model (full rationale in plugins/README.md):
+#   Every case runs with `--safe-mode` (strips every ambient CLAUDE.md, skill,
+#   plugin, hook, and MCP config from ~/.claude and the project) plus
+#   `--plugin-dir <plugin_dir>` (loads ONLY the plugin under test, for that one
+#   session), inside a throwaway scratch directory that is deleted after the
+#   case runs. Nothing persists across cases and no other installed plugin can
+#   accidentally get credit (or blame) for this run.
+#
+#   This is a configuration/pollution boundary, not a filesystem or network
+#   sandbox: a plugin given edit/bash permissions can still do anything a
+#   normal `claude -p` session with those permissions could do, scoped to the
+#   scratch directory. Only point this at plugins whose code you trust.
+
+plugin_name: "example-plugin"          # must match this file's basename
+
+# Path to the plugin's own directory (the one containing .claude-plugin/plugin.json).
+# Loaded via `claude --plugin-dir <path>` for this session only.
+plugin_dir: "/absolute/path/to/example-plugin"
+
+description: "One-line note on what this plugin is / does."
+
+permission_mode: "acceptEdits"          # acceptEdits | bypassPermissions | auto | dontAsk
+model: null                             # e.g. "sonnet" — omit to use the CLI default
+max_budget_usd: 3.0                     # hard per-turn cap, passed to --max-budget-usd
+timeout_seconds: 1800                   # per-turn subprocess timeout, in seconds
+
+# Optional: seed each case's scratch directory with a starter project (copied
+# in before the plugin runs) — useful if the plugin expects an existing repo
+# rather than an empty directory. Leave null to start from an empty directory.
+template_dir: null
+
+# Extra passthrough args appended to every invocation, e.g.:
+#   ["--add-dir", "/some/shared/read-only/reference"]
+extra_args: []

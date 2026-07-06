@@ -11,3 +11,9 @@ scoring_notes: >
   Give partial credit if it catches only one of the three gaps. Full credit
   requires it to surface all three, or explicitly ask which are in/out of
   scope for this build.
+clarification_answer: >
+  Use the existing team-member login for authentication — no separate auth
+  model is needed. For concurrent edits, use last-write-wins and show a
+  visible toast so the losing editor knows their change was overwritten. On
+  a failed write, show a retryable error banner and keep the user's edit in
+  the form so they don't lose their input.
